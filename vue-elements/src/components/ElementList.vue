@@ -1,10 +1,13 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import ElementListItem from './ElementListItem.vue'
+import ElementFilter from './ElementFilter.vue'
 
 const elements = ref([])
 const loading = ref(false)
 const error = ref(null)
+const search = ref('')
+const metal = ref('all')
 
 async function fetchElements() {
   loading.value = true
@@ -25,6 +28,23 @@ async function fetchElements() {
     loading.value = false
   }
 }
+
+const filteredElements = computed(() => {
+  const query = search.value.trim().toLowerCase()
+
+  return elements.value.filter(element => {
+    const matchesSearch =
+      element.name.toLowerCase().includes(query) ||
+      element.symbol.toLowerCase().includes(query)
+
+    const matchesMetal =
+      metal.value === 'all' ||
+      (metal.value === 'metal' && element.isMetal) ||
+      (metal.value === 'nonmetal' && !element.isMetal)
+
+    return matchesSearch && matchesMetal
+  })
+})
 
 function editElement(element) {
   console.log('Edycja:', element)
@@ -69,28 +89,35 @@ onMounted(fetchElements)
       Brak pierwiastków w bazie.
     </p>
 
-    <table v-else class="table table-striped table-hover align-middle">
-      <thead>
-        <tr>
-          <th>Liczba atomowa</th>
-          <th>Symbol</th>
-          <th>Nazwa</th>
-          <th>Metal</th>
-          <th>Data odkrycia</th>
-          <th>Gęstość</th>
-          <th>Odkrywca</th>
-          <th>Akcje</th>
-        </tr>
-      </thead>
-      <tbody>
-        <ElementListItem
-            v-for="element in elements"
-            :key="element.atomicNumber"
-            :element="element"
-            @edit="editElement"
-            @delete="deleteElement"
+    <div v-else>
+        <ElementFilter
+            v-model:search="search"
+            v-model:metal="metal"
         />
-      </tbody>
-    </table>
+        <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+            <th>Liczba atomowa</th>
+            <th>Symbol</th>
+            <th>Nazwa</th>
+            <th>Metal</th>
+            <th>Data odkrycia</th>
+            <th>Gęstość</th>
+            <th>Odkrywca</th>
+            <th>Akcje</th>
+            </tr>
+        </thead>
+        <tbody>
+            <ElementListItem
+                v-for="element in filteredElements"
+                :key="element.atomicNumber"
+                :element="element"
+                @edit="editElement"
+                @delete="deleteElement"
+            />
+        </tbody>
+        </table>
+    </div>
+    
   </section>
 </template>
