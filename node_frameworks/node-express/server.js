@@ -3,6 +3,8 @@ import express from 'express';
 import elementsRouter from './routes/elements.js';
 import * as counter from './controllers/requestCounterController.js';
 import { sequelize } from './config/database.js';
+import { UniqueConstraintError } from 'sequelize';
+import { ValidationError } from 'sequelize'
 import './models/associations.js';
 
 const app = express();
