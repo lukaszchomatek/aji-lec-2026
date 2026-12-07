@@ -1,9 +1,9 @@
 <script setup>
-import TheWelcome from '../components/TheWelcome.vue'
+import ElementList from '@/components/ElementList.vue';
 </script>
 
 <template>
   <main>
-    <TheWelcome />
+    <ElementList />
   </main>
 </template>

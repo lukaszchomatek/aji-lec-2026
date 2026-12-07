@@ -1,5 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import ElementListItem from './ElementListItem.vue'
 
 const elements = ref([])
 const loading = ref(false)
@@ -25,6 +26,27 @@ async function fetchElements() {
   }
 }
 
+function editElement(element) {
+  console.log('Edycja:', element)
+}
+
+async function deleteElement(atomicNumber) {
+  try {
+    const response = await fetch(
+      `http://localhost:3000/api/elements/${atomicNumber}`,
+      { method: 'DELETE' }
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`)
+    }
+
+    await fetchElements()
+  } catch (err) {
+    error.value = err.message
+  }
+}
+
 onMounted(fetchElements)
 </script>
 
@@ -32,7 +54,8 @@ onMounted(fetchElements)
   <section>
     <h2>Pierwiastki chemiczne ({{ elements.length }} pierwiastków w bazie danych)</h2>
 
-    <button @click="fetchElements" :disabled="loading">
+    <button @click="fetchElements" :disabled="loading"
+    class="btn btn-info">
       Odśwież
     </button>
 
@@ -46,7 +69,7 @@ onMounted(fetchElements)
       Brak pierwiastków w bazie.
     </p>
 
-    <table v-else>
+    <table v-else class="table table-striped table-hover align-middle">
       <thead>
         <tr>
           <th>Liczba atomowa</th>
@@ -55,46 +78,19 @@ onMounted(fetchElements)
           <th>Metal</th>
           <th>Data odkrycia</th>
           <th>Gęstość</th>
+          <th>Odkrywca</th>
+          <th>Akcje</th>
         </tr>
       </thead>
       <tbody>
-        <tr v-for="element in elements" :key="element.atomicNumber">
-          <td>{{ element.atomicNumber }}</td>
-          <td>{{ element.symbol }}</td>
-          <td>{{ element.name }}</td>
-          <td>{{ element.isMetal ? 'Tak' : 'Nie' }}</td>
-          <td>{{ element.discoveredOn }}</td>
-          <td>{{ element.density }}</td>
-        </tr>
+        <ElementListItem
+            v-for="element in elements"
+            :key="element.atomicNumber"
+            :element="element"
+            @edit="editElement"
+            @delete="deleteElement"
+        />
       </tbody>
     </table>
   </section>
 </template>
-
-<style scoped>
-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 1rem;
-}
-
-th,
-td {
-  padding: 0.5rem;
-  border: 1px solid #888;
-  text-align: left;
-}
-
-th {
-  font-weight: bold;
-}
-
-button {
-  padding: 0.5rem 1rem;
-  cursor: pointer;
-}
-
-.error {
-  color: red;
-}
-</style>
