@@ -6,12 +6,18 @@ import { sequelize } from './config/database.js';
 import { UniqueConstraintError } from 'sequelize';
 import { ValidationError } from 'sequelize'
 import './models/associations.js';
+import cors from 'cors';
 
 const app = express();
 
 app.disable('x-powered-by');
 
 app.use(express.json({ limit: '16kb' }));
+
+app.use(cors({
+    origin: 'http://localhost:5173'
+}));
+
 app.use('/', counter.countRequest);
 app.use('/', counter.logRequest);
 
