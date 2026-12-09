@@ -47,7 +47,12 @@ async function deleteElement() {
   try {
     const response = await fetch(
       `http://localhost:3000/api/elements/${props.atomicNumber}`,
-      { method: 'DELETE' }
+      {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('accessToken')}`
+        }
+      }
     );
 
     if (!response.ok) {
