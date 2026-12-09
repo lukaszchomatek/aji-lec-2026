@@ -1,4 +1,7 @@
 <script setup>
+
+import { RouterLink } from 'vue-router';
+
 defineProps({
   element: {
     type: Object,
@@ -12,21 +15,16 @@ const emit = defineEmits(['edit', 'delete'])
 <template>
   <tr :class="{'table-warning': element.isMetal }">
     <td>{{ element.atomicNumber }}</td>
-    <td>{{ element.symbol }}</td>
-    <td>{{ element.name }}</td>
-    <td>{{ element.isMetal ? 'Tak' : 'Nie' }}</td>
-    <td>{{ element.discoveredOn }}</td>
-    <td>{{ element.density }}</td>
+    <td>{{ element.symbol }} ({{ element.name }})</td>
     <td>
-      <ul>
-        <li v-for="discoverer in element.Discoverers" :key="discoverer.id">
-          {{ discoverer.firstName }} {{ discoverer.lastName }}
-        </li>
-      </ul>
-    </td>
-    <td>
-      <button class="btn btn-info" @click="emit('edit', element)">Edytuj</button>
-      <button class="btn btn-danger" @click="emit('delete', element.atomicNumber)">Usuń</button>
+      <RouterLink
+        :to="{
+          name: 'element-details',
+          params: { atomicNumber: element.atomicNumber }
+        }"
+        class="btn btn-primary">
+        Szczegóły
+      </RouterLink>
     </td>
   </tr>
 </template>

@@ -18,7 +18,7 @@ async function item(req) {
     return null;
   }
 
-  return Element.findByPk(atomicNumber);
+  return Element.findByPk(atomicNumber, {include: discoverers});
 }
 
 // GET /api/elements

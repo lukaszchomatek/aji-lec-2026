@@ -46,27 +46,6 @@ const filteredElements = computed(() => {
   })
 })
 
-function editElement(element) {
-  console.log('Edycja:', element)
-}
-
-async function deleteElement(atomicNumber) {
-  try {
-    const response = await fetch(
-      `http://localhost:3000/api/elements/${atomicNumber}`,
-      { method: 'DELETE' }
-    )
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`)
-    }
-
-    await fetchElements()
-  } catch (err) {
-    error.value = err.message
-  }
-}
-
 onMounted(fetchElements)
 </script>
 
@@ -98,12 +77,7 @@ onMounted(fetchElements)
         <thead>
             <tr>
             <th>Liczba atomowa</th>
-            <th>Symbol</th>
-            <th>Nazwa</th>
-            <th>Metal</th>
-            <th>Data odkrycia</th>
-            <th>Gęstość</th>
-            <th>Odkrywca</th>
+            <th>Nazwa (symbol)</th>
             <th>Akcje</th>
             </tr>
         </thead>
