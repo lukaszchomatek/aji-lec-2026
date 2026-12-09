@@ -1,11 +1,37 @@
 <script setup>
-import ElementList from './components/ElementList.vue'
-import HomeView from './views/HomeView.vue';
+import { RouterLink, RouterView } from 'vue-router';
 </script>
 
 <template>
-  <h1>Encyklopedia pierwiastków</h1>
-  
-  <HomeView />
-  
+  <header>
+    <nav class="navbar navbar-dark bg-dark navbar-expand">
+    <div class="container-fluid">
+      <RouterLink class="navbar-brand" to="/">
+        Encyklopedia pierwiastków
+      </RouterLink>
+
+      <div class="navbar-nav">
+        <RouterLink
+          class="nav-link"
+          :to="{ name: 'home' }"
+          exact-active-class="active"
+        >
+          Pierwiastki
+        </RouterLink>
+
+        <RouterLink
+          class="nav-link"
+          :to="{ name: 'login' }"
+          exact-active-class="active"
+        >
+          Logowanie
+        </RouterLink>
+      </div>
+    </div>
+  </nav>
+  </header>
+
+  <main>
+    <RouterView />
+  </main>
 </template>
