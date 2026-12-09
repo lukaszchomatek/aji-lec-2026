@@ -72,31 +72,28 @@ watch(
 );
 </script>
 
-<template>
-  <RouterLink
-    :to="{ name: 'home' }"
-    class="btn btn-outline-secondary mb-3"
-  >
-    Powrót do listy
-  </RouterLink>
+<template v-if="!loading && element">
+  <ElementDetails
+    :element="element"
+    mode="details"
+  />
 
-  <div v-if="loading" class="spinner-border" role="status">
-    <span class="visually-hidden">Ładowanie...</span>
-  </div>
-
-  <div v-else-if="error" class="alert alert-danger">
-    {{ error }}
-  </div>
-
-  <template v-else-if="element">
-    <ElementDetails :element="element" />
+  <div class="d-flex gap-2 mt-3">
+    <RouterLink
+      :to="{
+        name: 'element-edit',
+        params: { atomicNumber }
+      }"
+      class="btn btn-primary"
+    >
+      Edytuj
+    </RouterLink>
 
     <button
-      class="btn btn-danger mt-3"
+      class="btn btn-danger"
       @click="deleteElement"
     >
-      Usuń pierwiastek
+      Usuń
     </button>
-  </template>
+  </div>
 </template>
-
