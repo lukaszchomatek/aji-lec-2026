@@ -1,6 +1,10 @@
 <script setup>
 import { RouterLink } from 'vue-router';
+
 import ElementList from '../components/ElementList.vue';
+import { useAuthStore } from '../stores/authStore';
+
+const authStore = useAuthStore();
 </script>
 
 <template>
@@ -8,6 +12,7 @@ import ElementList from '../components/ElementList.vue';
     <h2>Lista pierwiastków</h2>
 
     <RouterLink
+      v-if="authStore.isLoggedIn"
       :to="{ name: 'element-create' }"
       class="btn btn-success"
     >

@@ -1,7 +1,9 @@
 <script setup>
 import { ref, watch } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
+
 import ElementDetails from '../components/ElementDetails.vue';
+import { useElementStore } from '../stores/elementStore';
 
 const props = defineProps({
   atomicNumber: {
@@ -11,6 +13,7 @@ const props = defineProps({
 });
 
 const router = useRouter();
+const elementStore = useElementStore();
 
 const element = ref(null);
 const loading = ref(false);
@@ -22,15 +25,9 @@ async function fetchElement() {
   element.value = null;
 
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/elements/${props.atomicNumber}`
+    element.value = await elementStore.fetchElement(
+      props.atomicNumber
     );
-
-    if (!response.ok) {
-      throw new Error(`Błąd HTTP: ${response.status}`);
-    }
-
-    element.value = await response.json();
   } catch (e) {
     error.value = e.message;
   } finally {
@@ -42,24 +39,9 @@ async function updateElement(data) {
   error.value = null;
 
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/elements/${props.atomicNumber}`,
-      {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`
-        },
-        body: JSON.stringify(data)
-      }
-    );
+    await elementStore.updateElement(props.atomicNumber, data);
 
-    if (!response.ok) {
-      const body = await response.text();
-      throw new Error(`Błąd HTTP ${response.status}: ${body}`);
-    }
-
-    router.push({
+    await router.push({
       name: 'element-details',
       params: { atomicNumber: props.atomicNumber }
     });

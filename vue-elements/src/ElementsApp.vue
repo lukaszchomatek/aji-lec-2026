@@ -1,8 +1,11 @@
 <script setup>
 import { ref } from 'vue';
 import { RouterLink, RouterView, useRouter } from 'vue-router';
+import { useAuthStore } from './stores/authStore';
 
 const router = useRouter();
+const authStore = useAuthStore();
+
 const message = ref(null);
 const error = ref(null);
 
@@ -11,23 +14,7 @@ async function refreshToken() {
   error.value = null;
 
   try {
-    const response = await fetch('http://localhost:3001/token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        token: localStorage.getItem('refreshToken')
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Błąd odświeżania: ${response.status}`);
-    }
-
-    const data = await response.json();
-    localStorage.setItem('accessToken', data.accessToken);
-
+    await authStore.refresh();
     message.value = 'Token został odświeżony.';
   } catch (e) {
     error.value = e.message;
@@ -39,27 +26,11 @@ async function logout() {
   error.value = null;
 
   try {
-    const response = await fetch('http://localhost:3001/logout', {
-      method: 'DELETE',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        token: localStorage.getItem('refreshToken')
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Błąd wylogowania: ${response.status}`);
-    }
-
+    await authStore.logout();
     message.value = 'Wylogowano.';
   } catch (e) {
     error.value = e.message;
   } finally {
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
-
     await router.push({ name: 'home' });
   }
 }
@@ -82,15 +53,15 @@ async function logout() {
         </RouterLink>
 
         <RouterLink
+          v-if="!authStore.isLoggedIn"
           class="nav-link"
           :to="{ name: 'login' }"
-          exact-active-class="active"
         >
           Logowanie
         </RouterLink>
       </div>
 
-      <div class="d-flex gap-2">
+      <div v-if="authStore.isLoggedIn" class="d-flex gap-2">
         <button
           class="btn btn-outline-light"
           @click="refreshToken"

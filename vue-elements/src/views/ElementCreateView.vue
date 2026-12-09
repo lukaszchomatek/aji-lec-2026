@@ -1,9 +1,13 @@
 <script setup>
 import { ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
+
 import ElementDetails from '../components/ElementDetails.vue';
+import { useElementStore } from '../stores/elementStore';
 
 const router = useRouter();
+const elementStore = useElementStore();
+
 const error = ref(null);
 
 const element = {
@@ -19,24 +23,9 @@ async function createElement(data) {
   error.value = null;
 
   try {
-    const response = await fetch(
-      'http://localhost:3000/api/elements',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`
-        },
-        body: JSON.stringify(data)
-      }
-    );
+    await elementStore.createElement(data);
 
-    if (!response.ok) {
-      const body = await response.text();
-      throw new Error(`Błąd HTTP ${response.status}: ${body}`);
-    }
-
-    router.push({
+    await router.push({
       name: 'element-details',
       params: { atomicNumber: data.atomicNumber }
     });

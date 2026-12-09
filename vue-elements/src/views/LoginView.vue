@@ -8,31 +8,17 @@ const username = ref('');
 const password = ref('');
 const error = ref(null);
 
+import { useAuthStore } from '../stores/authStore';
+
+const authStore = useAuthStore();
+
 async function login() {
   error.value = null;
 
   try {
-    const response = await fetch('http://localhost:3001/login', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        username: username.value,
-        password: password.value
-      })
-    });
+    await authStore.login(username.value, password.value);
 
-    if (!response.ok) {
-      throw new Error(`Błąd logowania: ${response.status}`);
-    }
-
-    const data = await response.json();
-
-    localStorage.setItem('accessToken', data.accessToken);
-    localStorage.setItem('refreshToken', data.refreshToken);
-
-    router.push({ name: 'home' });
+    await router.push({ name: 'home' });
   } catch (e) {
     error.value = e.message;
   }

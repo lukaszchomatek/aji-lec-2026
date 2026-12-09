@@ -1,9 +1,10 @@
 <script setup>
 import { ref, watch } from 'vue';
-import ElementDetails from '../components/ElementDetails.vue';
 import { RouterLink, useRouter } from 'vue-router';
 
-const router = useRouter();
+import ElementDetails from '../components/ElementDetails.vue';
+import { useElementStore } from '../stores/elementStore';
+import { useAuthStore } from '../stores/authStore';
 
 const props = defineProps({
   atomicNumber: {
@@ -11,6 +12,10 @@ const props = defineProps({
     required: true
   }
 });
+
+const router = useRouter();
+const elementStore = useElementStore();
+const authStore = useAuthStore();
 
 const element = ref(null);
 const loading = ref(false);
@@ -22,16 +27,9 @@ async function fetchElement() {
   element.value = null;
 
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/elements/${props.atomicNumber}`
+    element.value = await elementStore.fetchElement(
+      props.atomicNumber
     );
-
-    if (!response.ok) {
-      throw new Error(`Błąd HTTP: ${response.status}`);
-    }
-
-    const result = await response.json();
-    element.value = result;
   } catch (e) {
     error.value = e.message;
   } finally {
@@ -44,21 +42,10 @@ async function deleteElement() {
     return;
   }
 
+  error.value = null;
+
   try {
-    const response = await fetch(
-      `http://localhost:3000/api/elements/${props.atomicNumber}`,
-      {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem('accessToken')}`
-        }
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error(`Błąd HTTP: ${response.status}`);
-    }
-
+    await elementStore.deleteElement(props.atomicNumber);
     router.push({ name: 'home' });
   } catch (e) {
     error.value = e.message;
@@ -78,7 +65,7 @@ watch(
     mode="details"
   />
 
-  <div class="d-flex gap-2 mt-3">
+  <div v-if="authStore.isLoggedIn" class="d-flex gap-2 mt-3">
     <RouterLink
       :to="{
         name: 'element-edit',
