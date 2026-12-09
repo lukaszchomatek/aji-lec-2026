@@ -10,7 +10,7 @@ const emit = defineEmits(['edit', 'delete'])
 </script>
 
 <template>
-  <tr>
+  <tr :class="{'table-warning': element.isMetal }">
     <td>{{ element.atomicNumber }}</td>
     <td>{{ element.symbol }}</td>
     <td>{{ element.name }}</td>

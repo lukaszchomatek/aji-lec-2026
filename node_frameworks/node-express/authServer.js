@@ -2,10 +2,15 @@ import 'dotenv/config';
 import express from 'express';
 import jwt from 'jsonwebtoken';
 import { randomUUID } from 'node:crypto';
+import cors from 'cors';
 
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '16kb' }));
+
+app.use(cors({
+    origin: 'http://localhost:5173'
+}));
 
 const PORT = 3001;
 
@@ -22,6 +27,7 @@ const demoUser = {
 };
 
 const refreshTokens = new Set();
+
 
 function generateAccessToken(user) {
   return jwt.sign(user, ACCESS_SECRET, {
