@@ -32,7 +32,7 @@ onMounted(() => fetchElements());
 
 <template>
   <div>
-    <h2>Pierwiastki chemiczne ({{ elements.length }} pierwiastków w bazie danych)</h2>
+    <h2>Pierwiastki chemiczne ({{ elementCount }} pierwiastków w bazie danych)</h2>
 
     <button
       class="btn btn-outline-secondary"

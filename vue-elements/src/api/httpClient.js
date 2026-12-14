@@ -1,0 +1,21 @@
+import axios from 'axios'
+import { useAuthStore } from '@/stores/authStore'
+
+export function createHttpClient(baseURL, authenticated = false) {
+    const client = axios.create({ baseURL })
+
+    if (authenticated) {
+        client.interceptors.request.use(config => {
+            const authStore = useAuthStore()
+
+            if (authStore.accessToken) {
+                config.headers.Authorization =
+                    `Bearer ${authStore.accessToken}`
+            }
+
+            return config
+        })
+    }
+
+    return client
+}

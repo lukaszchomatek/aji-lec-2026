@@ -1,6 +1,5 @@
 import { defineStore } from 'pinia';
-
-const AUTH_URL = 'http://localhost:3001';
+import { authApi } from '@/api/authApi';
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -11,74 +10,35 @@ export const useAuthStore = defineStore('auth', {
   getters: {
     isLoggedIn: state => !!state.refreshToken,
 
-    authorizationHeader: state => state.accessToken
-      ? { Authorization: `Bearer ${state.accessToken}` }
-      : {}
+    authorizationHeader: state =>
+      state.accessToken
+        ? { Authorization: `Bearer ${state.accessToken}` }
+        : {}
   },
 
   actions: {
     async login(username, password) {
-      const response = await fetch(`${AUTH_URL}/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ username, password })
-      });
+      const result = await authApi.login(username, password);
 
-      if (!response.ok) {
-        throw new Error(`Błąd logowania: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      this.accessToken = data.accessToken;
-      this.refreshToken = data.refreshToken;
+      this.accessToken = result.accessToken;
+      this.refreshToken = result.refreshToken;
 
       localStorage.setItem('accessToken', this.accessToken);
       localStorage.setItem('refreshToken', this.refreshToken);
     },
 
     async refresh() {
-      const response = await fetch(`${AUTH_URL}/token`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          token: this.refreshToken
-        })
-      });
+      const result = await authApi.refreshToken(this.refreshToken);
 
-      if (!response.ok) {
-        if (response.status === 403) {
-          this.clearTokens();
-        }
-
-        throw new Error(`Błąd odświeżania: ${response.status}`);
-      }
-
-      const data = await response.json();
-
-      this.accessToken = data.accessToken;
+      this.accessToken = result.accessToken;
 
       localStorage.setItem('accessToken', this.accessToken);
     },
 
     async logout() {
       try {
-        const response = await fetch(`${AUTH_URL}/logout`, {
-          method: 'DELETE',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            token: this.refreshToken
-          })
-        });
-
-        if (!response.ok) {
-          throw new Error(`Błąd wylogowania: ${response.status}`);
+        if (this.refreshToken) {
+          await authApi.logout(this.refreshToken);
         }
       } finally {
         this.clearTokens();

@@ -1,7 +1,5 @@
 import { defineStore } from 'pinia';
-import { useAuthStore } from './authStore';
-
-const API_URL = 'http://localhost:3000/api/elements';
+import { elementApi } from '@/api/elementApi';
 
 export const useElementStore = defineStore('elements', {
   state: () => ({
@@ -47,66 +45,23 @@ export const useElementStore = defineStore('elements', {
         return;
       }
 
-      const response = await fetch(API_URL);
-
-      if (!response.ok) {
-        throw new Error(`Błąd HTTP: ${response.status}`);
-      }
-
-      let result = await response.json();
+      const result = await elementApi.getAll();
       this.elements = result.data;
-
       this.loaded = true;
     },
 
     async fetchElement(atomicNumber) {
-      const response = await fetch(`${API_URL}/${atomicNumber}`);
-
-      if (!response.ok) {
-        throw new Error(`Błąd HTTP: ${response.status}`);
-      }
-
-      return await response.json();
+      return await elementApi.getById(atomicNumber);
     },
 
     async createElement(element) {
-      const authStore = useAuthStore();
-
-      const response = await fetch(API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authStore.authorizationHeader
-        },
-        body: JSON.stringify(element)
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Błąd HTTP ${response.status}: ${await response.text()}`
-        );
-      }
+      await elementApi.create(element);
 
       this.elements.push({ ...element });
     },
 
     async updateElement(atomicNumber, element) {
-      const authStore = useAuthStore();
-
-      const response = await fetch(`${API_URL}/${atomicNumber}`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...authStore.authorizationHeader
-        },
-        body: JSON.stringify(element)
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Błąd HTTP ${response.status}: ${await response.text()}`
-        );
-      }
+      await elementApi.update(atomicNumber, element);
 
       const index = this.elements.findIndex(
         item => item.atomicNumber === Number(atomicNumber)
@@ -121,18 +76,7 @@ export const useElementStore = defineStore('elements', {
     },
 
     async deleteElement(atomicNumber) {
-      const authStore = useAuthStore();
-
-      const response = await fetch(`${API_URL}/${atomicNumber}`, {
-        method: 'DELETE',
-        headers: authStore.authorizationHeader
-      });
-
-      if (!response.ok) {
-        throw new Error(
-          `Błąd HTTP ${response.status}: ${await response.text()}`
-        );
-      }
+      await elementApi.remove(atomicNumber);
 
       this.elements = this.elements.filter(
         element => element.atomicNumber !== Number(atomicNumber)
