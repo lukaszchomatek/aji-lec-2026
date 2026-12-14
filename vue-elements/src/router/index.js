@@ -5,6 +5,7 @@ import LoginView from '../views/LoginView.vue';
 import ElementDetailsView from '../views/ElementDetailsView.vue';
 import ElementCreateView from '../views/ElementCreateView.vue';
 import ElementEditView from '../views/ElementEditView.vue';
+import { useAuthStore } from '@/stores/authStore';
 
 const router = createRouter({
   history: createWebHistory(),
@@ -20,9 +21,10 @@ const router = createRouter({
       component: LoginView
     },
     {
-      path: '/elements/new',
+      path: '/elements/create',
       name: 'element-create',
-      component: ElementCreateView
+      component: ElementCreateView,
+      meta: { requiresAuth: true }
     },
     {
       path: '/elements/:atomicNumber',
@@ -34,6 +36,7 @@ const router = createRouter({
       path: '/elements/:atomicNumber/edit',
       name: 'element-edit',
       component: ElementEditView,
+      meta: { requiresAuth: true },
       props: true
     }
   ]

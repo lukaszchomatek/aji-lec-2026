@@ -1,8 +1,10 @@
 <script setup>
 import { ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRouter, useRoute } from 'vue-router';
 
 const router = useRouter();
+const route = useRoute();
+
 
 const username = ref('');
 const password = ref('');
@@ -18,7 +20,15 @@ async function login() {
   try {
     await authStore.login(username.value, password.value);
 
-    await router.push({ name: 'home' });
+    const redirect = route.query.redirect;
+
+    await router.replace(
+      typeof redirect === 'string' &&
+      redirect.startsWith('/') &&
+      !redirect.startsWith('//')
+        ? redirect
+        : '/'
+    );
   } catch (e) {
     error.value = e.message;
   }

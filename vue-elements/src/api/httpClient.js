@@ -21,12 +21,23 @@ export function createHttpClient(baseURL, authenticated = false) {
 
       async error => {
         const authStore = useAuthStore();
+        const originalRequest = error.config;
 
         if (
           error.response?.status === 401 &&
-          authStore.refreshToken
+          authStore.refreshToken &&
+          !originalRequest._retry
         ) {
-          await authStore.refresh();
+          originalRequest._retry = true;
+
+          try {
+            await authStore.refreshAccessToken();
+          } catch (refreshError) {
+            authStore.clearTokens();
+            return await Promise.reject(refreshError);
+          }
+
+          return client(originalRequest);
         }
 
         return await Promise.reject(error);

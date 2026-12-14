@@ -1,10 +1,25 @@
 <script setup>
-import { ref } from 'vue';
-import { RouterLink, RouterView, useRouter } from 'vue-router';
+import { ref, watch } from 'vue';
+import { RouterLink, RouterView, useRouter, useRoute } from 'vue-router';
 import { useAuthStore } from './stores/authStore';
 
 const router = useRouter();
+const route = useRoute();
 const authStore = useAuthStore();
+
+watch(
+  () => authStore.isLoggedIn,
+  async isLoggedIn => {
+    if (!isLoggedIn && route.meta.requiresAuth) {
+      await router.replace({
+        name: 'login',
+        query: {
+          redirect: route.fullPath
+        }
+      });
+    }
+  }
+);
 
 const message = ref(null);
 const error = ref(null);
